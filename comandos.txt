@@ -1,0 +1,160 @@
+============================================================================
+ COMANDOS DE EMERGENCIA - PLANTILLA EXAMEN WEB 2
+============================================================================
+ Ejecuta todo DESDE la carpeta del proyecto:
+   Linux:     cd /mnt/Terciario/Descargas/PlantillaExamenWeb2
+   Windows:   cd C:\ruta\donde\copiaste\PlantillaExamenWeb2
+============================================================================
+
+
+############################################################################
+ 1) LINUX / BASH (tu máquina)
+############################################################################
+
+# Verificar que el SDK instalado soporta net11.0.
+# Si devuelve 10.x u 8.x, el build fallará con NETSDK1045.
+dotnet --version
+dotnet --list-sdks
+
+# Limpiar carpetas de compilación (NO borra el código ni las migraciones).
+rm -rf bin obj
+
+# Restaurar paquetes desde NuGet.
+dotnet restore
+
+# Si necesitas recrear el .csproj desde cero, estos son los paquetes exactos:
+dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 11.0.0
+dotnet add package Microsoft.EntityFrameworkCore --version 11.0.0
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 11.0.0
+dotnet add package Microsoft.EntityFrameworkCore.Tools --version 11.0.0
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 8.0.11
+
+# Herramienta de migraciones (solo una vez por máquina).
+# Si ya está instalada, usa "dotnet tool update" en lugar de "install".
+dotnet tool install --global dotnet-ef --version 11.0.0
+# dotnet tool update --global dotnet-ef --version 11.0.0
+
+# Verificar que dotnet-ef quedó disponible.
+dotnet ef --version
+
+# Crear la migración inicial (después de crear modelos y DbSets).
+dotnet ef migrations add inicial
+
+# Aplicar la migración y crear las tablas en PostgreSQL.
+dotnet ef database update
+
+# Si la base quedó con un esquema viejo y quieres empezar limpio
+# (OJO: borra TODOS los datos de plantilla_examen):
+# dotnet ef database drop -f
+# dotnet ef database update
+
+# Compilar. Debe terminar con "Build succeeded" y 0 Errores.
+dotnet build
+
+# Ejecutar la API. Por defecto escucha en http://localhost:5000.
+dotnet run
+# Si el puerto está ocupado o quieres fijarlo:
+# dotnet run --urls "http://localhost:5000"
+
+
+############################################################################
+ 2) WINDOWS POWERSHELL (laboratorio)
+############################################################################
+
+# Verificar SDK.
+dotnet --version
+dotnet --list-sdks
+
+# Limpiar carpetas. Este es el comando exacto del laboratorio:
+Remove-Item -Recurse -Force bin, obj
+# Si las carpetas no existen, PowerShell muestra un error rojo. Para ignorarlo:
+# Remove-Item -Recurse -Force bin, obj -ErrorAction SilentlyContinue
+
+# Restaurar paquetes.
+dotnet restore
+
+# Paquetes exactos (solo si hay que recrear el proyecto).
+dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 11.0.0
+dotnet add package Microsoft.EntityFrameworkCore --version 11.0.0
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 11.0.0
+dotnet add package Microsoft.EntityFrameworkCore.Tools --version 11.0.0
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 8.0.11
+
+# Herramienta de migraciones.
+dotnet tool install --global dotnet-ef --version 11.0.0
+# dotnet tool update --global dotnet-ef --version 11.0.0
+
+# Migraciones.
+dotnet ef migrations add inicial
+dotnet ef database update
+
+# Compilar y ejecutar.
+dotnet build
+dotnet run
+
+
+############################################################################
+ 3) POSTGRESQL: VERIFICACIÓN RÁPIDA
+############################################################################
+
+# Ver que el servicio esté escuchando en el puerto 5432.
+# Linux:
+ss -lntp | grep 5432
+# Windows PowerShell:
+# Get-NetTCPConnection -LocalPort 5432
+
+# Probar la conexión con psql (la contraseña del appsettings es 1234).
+psql -h localhost -p 5432 -U postgres -d plantilla_examen
+# Dentro de psql:
+# \dt                 -> lista las tablas (users, productos_ejemplo)
+# SELECT * FROM users;
+# \q                  -> salir
+
+# Si el usuario postgres no tiene password 1234, cámbiala en appsettings.json
+# o crea el usuario:
+# ALTER USER postgres WITH PASSWORD '1234';
+
+
+############################################################################
+ 4) PRUEBAS RÁPIDAS CON CURL (Linux)
+############################################################################
+
+# Registro (debe devolver 200).
+curl -i -X POST http://localhost:5000/api/v1/Auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","email":"admin@mail.com","password":"1234"}'
+
+# Login (debe devolver 200 y un token).
+curl -i -X POST http://localhost:5000/api/v1/Auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"1234"}'
+
+# Listar productos SIN token (debe devolver 401).
+curl -i http://localhost:5000/api/v1/Molde
+
+# Listar productos CON token (reemplaza PEGA_EL_TOKEN).
+curl -i http://localhost:5000/api/v1/Molde \
+  -H "Authorization: Bearer PEGA_EL_TOKEN"
+
+# Crear producto CON token (debe devolver 200).
+curl -i -X POST http://localhost:5000/api/v1/Molde \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer PEGA_EL_TOKEN" \
+  -d '{"codigo":"P001","nombre":"Laptop","precio":1500.50,"stock":10}'
+
+
+############################################################################
+ 5) ORDEN RECOMENDADO SI EL EXAMEN TE DA POCO TIEMPO
+############################################################################
+
+# 1. Copiar la plantilla y renombrar el proyecto/namespace.
+# 2. Ajustar la cadena de conexión en appsettings.json.
+# 3. Crear el modelo + DbSet + ToTable + relaciones.
+# 4. dotnet ef migrations add inicial
+# 5. dotnet ef database update
+# 6. Copiar MoldeController y adaptarlo a la entidad.
+# 7. Ajustar AuthController/DTOs si piden más campos.
+# 8. dotnet build
+# 9. dotnet run
+# 10. Probar register -> login -> copiar token -> GET/POST/PUT/DELETE.
+============================================================================

@@ -1,0 +1,17 @@
+# Carpetas generadas por dotnet build / dotnet run
+bin/
+obj/
+
+# Herramientas de IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Logs locales
+*.log
