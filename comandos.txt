@@ -114,6 +114,9 @@ psql -h localhost -p 5432 -U postgres -d plantilla_examen
 # o crea el usuario:
 # ALTER USER postgres WITH PASSWORD '1234';
 
+# Si el laboratorio usa el usuario "laboratorio", la cadena sería:
+# Host=localhost;Port=5432;Database=plantilla_examen;Username=laboratorio;Password=1234;
+
 
 ############################################################################
  4) PRUEBAS RÁPIDAS CON CURL (Linux)

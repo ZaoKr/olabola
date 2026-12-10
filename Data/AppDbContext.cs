@@ -26,5 +26,13 @@ public class AppDbContext : DbContext
             .HasPrecision(18, 2);
 
         // [EDITAR EN EXAMEN]: configura aquí tus relaciones 1:N con HasOne/WithMany/HasForeignKey/OnDelete(DeleteBehavior.Restrict).
+
+        // modelBuilder.Entity<TablaHija>(entity =>
+        // {
+        //     entity.HasOne(h => h.PropiedadPadre)
+        //           .WithMany()
+        //           .HasForeignKey(h => h.PadreId)
+        //           .OnDelete(DeleteBehavior.Restrict);
+        // });
     }
 }

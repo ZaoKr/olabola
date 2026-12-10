@@ -224,3 +224,22 @@ Prueba en este orden:
 4. **Cada 500 = mirar la consola, no adivinar.**
 5. **Cada `DateTime.Now` en un modelo/controlador depende del switch de Npgsql
    en `Program.cs`.**
+## Cirugía rápida: qué palabra cambiar exactamente
+
+### 1. Al duplicar `MoldeController.cs` (usar Ctrl + H con `Aa` activado)
+Haz los reemplazos estrictamente en este orden (de la palabra más larga a la más corta para no pisar nombres):
+1. `ProductosEjemplo` -> Nombre de tu `DbSet` en `AppDbContext` (ej. `Planes`)
+2. `ProductoEjemploDto` -> Nombre de tu DTO nuevo (ej. `PlanDto`)
+3. `ProductoEjemplo` -> Nombre de tu clase en `Models/` (ej. `Planes`)
+
+Luego cambia arriba `public class MoldeController` por tu controlador nuevo, borra las propiedades subrayadas en rojo (`Codigo`, `Stock`, etc.) y pon tus validaciones `if` antes de `SaveChangesAsync()`.
+
+### 2. Al conectar dos tablas en `AppDbContext.cs` (Relación 1 a Muchos)
+Primero asegúrate de poner en el modelo hijo tanto el ID como el objeto padre:
+`public int PadreId { get; set; }`
+`public ClasePadre? PropiedadPadre { get; set; }`
+
+Luego descomenta el bloque en `OnModelCreating` y cambia solo tres cosas:
+- `TablaHija` -> La clase que lleva el `...Id` adentro (ej. `Inscripciones`)
+- `PropiedadPadre` -> El objeto padre que declaraste en la hija (ej. `h.Plan`)
+- `PadreId` -> El número entero que declaraste en la hija (ej. `h.PlanId`)
